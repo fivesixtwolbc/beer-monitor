@@ -6,7 +6,7 @@ import datetime
 
 # --- CONFIGURATION ---
 URL = "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688"
-TARGET_PRODUCT = "Pliny the Younger"
+TARGET_PRODUCT = "Pliny"
 
 EMAIL_ADDRESS = "gabrcruz90@gmail.com"
 # This looks for the "Secret" you created in GitHub Settings
