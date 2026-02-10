@@ -7,6 +7,7 @@ import datetime
 # --- CONFIGURATION ---
 # The List of URLs to check
 URLS = [
+    "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688", 
     "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904",
     "https://www.taphunter.com/location/tustin-brewing-company/49586801",
     "https://fathersoffice.com/menus/santa-monica/",
