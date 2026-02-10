@@ -19,7 +19,7 @@ TARGET_PRODUCT = "Pliny the Younger"
 
 EMAIL_ADDRESS = "gabrcruz90@gmail.com"
 EMAIL_PASSWORD = os.environ.get('EMAIL_PASS')
-NOTIFY_EMAIL = "gabrcruz90@gmail.com, abemo22@gmail.com, ben.a.loff@gmail.com, jamesv2613@yahoo.com, drewzapp@gmail.com"
+NOTIFY_EMAIL = "gabrcruz90@gmail.com, abemo22@gmail.com, ben.a.loff@gmail.com, jamesv2613@yahoo.com, scb_design@hotmail.com, drewzapp@gmail.com"
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
