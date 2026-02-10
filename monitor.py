@@ -11,7 +11,8 @@ URLS = [
     "https://www.taphunter.com/location/tustin-brewing-company/49586801",
     "https://fathersoffice.com/menus/santa-monica/",
     "https://untappd.com/v/hollingsheads-delicatessen/2091",
-    "http://www.verdugobar.com/"
+    "http://www.verdugobar.com/",
+    "https://greencheekbeer.com/costa-mesa"
 ]
 
 TARGET_PRODUCT = "Pliny the Younger"
