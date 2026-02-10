@@ -17,7 +17,7 @@ TARGET_PRODUCT = "Pliny the Younger"
 # TARGET_PRODUCT = "Pliny" # Uncomment this to TEST if it finds 'Pliny the Elder'
 
 EMAIL_ADDRESS = "gabrcruz90@gmail.com"
-EMAIL_PASSWORD = os.environ.get('EMAIL_PASS') 
+EMAIL_PASSWORD = os.environ.get('EMAIL_PASS')
 NOTIFY_EMAIL = "gabrcruz90@gmail.com, abemo22@gmail.com, ben.a.loff@gmail.com, jamesv2613@yahoo.com, drewzapp@gmail.com"
 
 headers = {
@@ -38,9 +38,9 @@ def check_beer():
             if TARGET_PRODUCT.lower() in page_text:
                 print(f"!!! FOUND IT AT: {url} !!!")
                 
-                # Send the Alert
+                # --- THIS IS THE CUSTOM MESSAGE SECTION ---
                 msg = EmailMessage()
-                msg.set_content(f"ALERT: {TARGET_PRODUCT} found at:\n{url}\n\nGo get it!")
+                msg.set_content(f"Your friend Gabe thought you might like to know that {TARGET_PRODUCT} is now at:\n{url}\n\nGo get it before its gone.")
                 msg['Subject'] = f'BEER FOUND: {TARGET_PRODUCT}!'
                 msg['From'] = EMAIL_ADDRESS
                 msg['To'] = NOTIFY_EMAIL
