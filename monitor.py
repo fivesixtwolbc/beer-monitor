@@ -10,7 +10,7 @@ URLS = [
     "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904",
     "https://www.taphunter.com/location/tustin-brewing-company/49586801",
     "https://fathersoffice.com/menus/santa-monica/",
-    "https://untappd.com/v/hollingsheads-delicatessen/2091"
+    "https://untappd.com/v/hollingsheads-delicatessen/2091",
     "http://www.verdugobar.com/"
 ]
 
