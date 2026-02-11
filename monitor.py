@@ -14,7 +14,8 @@ URLS = [
     "https://fathersoffice.com/menus/santa-monica/",
     "https://untappd.com/v/hollingsheads-delicatessen/2091",
     "http://www.verdugobar.com/",
-    "https://greencheekbeer.com/costa-mesa"
+    "https://greencheekbeer.com/costa-mesa",
+    "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688#tab_tap"
 ]
 
 TARGET_PRODUCT = "Pliny the Younger"
