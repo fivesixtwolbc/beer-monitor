@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pliny Radar" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/931/931949.png" />
+  <title>Pliny Radar</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 24px; margin: 0; letter-spacing: -0.5px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    button {
+      background: var(--card); color: var(--text); border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    }
+    .banner {
+      background: var(--card); border-radius: 14px; padding: 14px 16px;
+      margin-bottom: 16px; border: 1px solid #334155;
+    }
+    .banner.alert { background: var(--green-bg); border-color: var(--green); }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px 16px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      text-decoration: none; color: inherit; border: 1px solid transparent;
+    }
+    .card.found { border-color: var(--green); background: var(--green-bg); }
+    .spot-name { font-weight: 600; font-size: 15px; }
+    .badge {
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: #334155; color: var(--muted);
+    }
+    .badge.found { background: var(--green); color: #052e16; }
+    .badge.error { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🍺 Pliny Radar</h1>
+      <div class="subtitle" id="last-updated">Loading tap status...</div>
+    </div>
+    <button onclick="loadStatus()">Refresh</button>
+  </header>
+
+  <div class="banner" id="summary-banner">Checking 21 LA &amp; OC spots...</div>
+  <div id="locations-list"></div>
+
+  <script>
+    async function loadStatus() {
+      const updatedEl = document.getElementById("last-updated");
+      updatedEl.textContent = "Refreshing...";
+      try {
+        // Cache-busting query param so Safari always grabs the newest commit
+        const res = await fetch(`status.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("No status.json yet");
+        const data = await res.json();
+
+        const localTime = new Date(data.last_checked_utc).toLocaleTimeString([], {
+          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+        updatedEl.textContent = `Updated ${localTime}`;
+
+        const banner = document.getElementById("summary-banner");
+        if (data.found_count > 0) {
+          banner.className = "banner alert";
+          banner.textContent = `🚨 ${data.target} spotted at ${data.found_count} location(s)!`;
+        } else {
+          banner.className = "banner";
+          banner.textContent = `Scanning ${data.locations.length} spots — none on tap yet.`;
+        }
+
+        // Sort any FOUND spots straight to the top
+        const sorted = [...data.locations].sort((a, b) => Number(b.found) - Number(a.found));
+        const list = document.getElementById("locations-list");
+        list.innerHTML = sorted.map(loc => `
+          <a class="card ${loc.found ? 'found' : ''}" href="${loc.url}" target="_blank" rel="noopener">
+            <div class="spot-name">${loc.name}</div>
+            <span class="badge ${loc.found ? 'found' : loc.status === 'error' ? 'error' : ''}">
+              ${loc.found ? 'ON TAP' : loc.status === 'error' ? 'RETRYING' : 'CLEAR'}
+            </span>
+          </a>
+        `).join("");
+      } catch (err) {
+        updatedEl.textContent = "Waiting for first scan";
+        document.getElementById("summary-banner").textContent = "Run the GitHub workflow once to generate status.json.";
+      }
+    }
+    loadStatus();
+  </script>
+</body>
+</html>
