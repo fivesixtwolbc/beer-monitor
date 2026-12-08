@@ -27,7 +27,9 @@ jobs:
 
       - name: Run Scraper
         env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
           EMAIL_PASS: ${{ secrets.EMAIL_PASSWORD }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
         run: python monitor.py
 
       - name: Commit updated status.json
