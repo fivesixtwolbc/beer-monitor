@@ -5,23 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Pliny DEFCON" />
+  <meta name="apple-mobile-web-app-title" content="Pliny Radar" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/931/931949.png" />
-  <title>Pliny DEFCON Radar</title>
+  <title>Pliny Radar</title>
   <style>
     :root {
       --bg: #070b14;
       --panel: #0f172a;
       --border: #1e293b;
       --text: #f8fafc;
-      --muted: #64748b;
+      --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent-glow: rgba(56, 189, 248, 0.22);
     }
-    body.defcon-3 { --accent: #facc15; --accent-glow: rgba(250, 204, 21, 0.28); }
-    body.defcon-2 { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.32); }
-    body.defcon-1 { --accent: #ef4444; --accent-glow: rgba(239, 68, 68, 0.38); }
+    body.sick-1 { --accent: #34d399; --accent-glow: rgba(52, 211, 153, 0.25); }
+    body.sick-2 { --accent: #facc15; --accent-glow: rgba(250, 204, 21, 0.28); }
+    body.sick-3 { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.32); }
+    body.sick-4 { --accent: #ef4444; --accent-glow: rgba(239, 68, 68, 0.38); }
 
     * {
       box-sizing: border-box;
@@ -35,15 +36,17 @@
       transition: background 0.3s ease;
     }
 
+    /* HEADER & COUNTDOWN */
     header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
     }
     .brand {
       font-size: 11px;
-      letter-spacing: 2px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
       color: var(--accent);
       font-weight: 800;
@@ -53,45 +56,115 @@
       margin: 2px 0 0;
       letter-spacing: -0.4px;
     }
+    .countdown-pill {
+      margin-top: 6px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     button {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     button:active { transform: scale(0.97); }
-    button.sim-active {
+    button.active-btn {
       border-color: var(--accent);
       color: var(--accent);
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .radar-panel {
+    /* COLLAPSIBLE INTEL CARDS */
+    .intel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    details.spec-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    details.spec-card summary {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.spec-card summary::-webkit-details-marker { display: none; }
+    .spec-chevron {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .spec-item {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .spec-label { color: var(--muted); font-size: 10px; text-transform: uppercase; font-weight: 700; }
+    .spec-val { font-weight: 800; margin-top: 2px; }
+    .lore-body {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .lore-body p { margin: 0 0 8px; }
+    .lore-body p:last-child { margin-bottom: 0; }
+
+    /* CALL OUT SICK METER PANEL */
+    .meter-panel {
       background: radial-gradient(circle at top, var(--accent-glow), var(--panel) 72%);
       border: 1px solid var(--accent);
       border-radius: 18px;
       padding: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 0 24px var(--accent-glow);
       transition: all 0.3s ease;
     }
-    .radar-top {
+    .meter-top {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .radar-scope {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       border: 2px solid var(--accent);
       background:
@@ -132,36 +205,37 @@
       animation: pulse 1.2s infinite;
       display: none;
     }
-    body:not(.defcon-5) .blip { display: block; }
+    body:not(.sick-0) .blip { display: block; }
     @keyframes sweep { to { transform: rotate(360deg); } }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.6); opacity: 0.4; }
     }
 
-    .defcon-badge {
+    .sick-badge {
       display: inline-block;
       font-size: 11px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.2px;
       padding: 3px 8px;
       border-radius: 6px;
       background: var(--accent);
       color: #050911;
       margin-bottom: 4px;
     }
-    .defcon-title {
-      font-size: 18px;
+    .sick-title {
+      font-size: 16px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.25;
     }
-    .defcon-sub {
+    .sick-sub {
       font-size: 12px;
       color: #cbd5e1;
       margin-top: 4px;
     }
 
-    .defcon-meter {
+    /* 0 -> 4 METER BAR */
+    .sick-meter {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
@@ -171,8 +245,8 @@
       text-align: center;
       font-size: 11px;
       font-weight: 800;
-      padding: 5px 0;
-      border-radius: 6px;
+      padding: 6px 2px;
+      border-radius: 7px;
       background: #090f1d;
       color: var(--muted);
       border: 1px solid var(--border);
@@ -183,19 +257,27 @@
       border-color: var(--accent);
     }
 
-    .filters {
+    /* FILTER & LOCATION BAR */
+    .controls-row {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
       overflow-x: auto;
     }
     .tab {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       background: var(--panel);
-      color: #94a3b8;
+      color: var(--muted);
       border: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -204,7 +286,13 @@
       color: var(--bg);
       border-color: var(--text);
     }
+    .loc-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
 
+    /* VENUE CARDS */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -221,12 +309,14 @@
       background: rgba(34, 197, 94, 0.12);
       box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
     }
+    .spot-info {
+      min-width: 0;
+    }
     .spot-meta {
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.4px;
       margin-bottom: 2px;
     }
     .card.found .spot-meta { color: #4ade80; }
@@ -234,16 +324,36 @@
       font-size: 15px;
       font-weight: 700;
     }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .eta-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .card.found .eta-pill {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
     .card-actions {
       display: flex;
       gap: 6px;
-      flex-shrink: 0;
     }
     .btn-link {
       text-decoration: none;
       font-size: 12px;
       font-weight: 700;
-      padding: 7px 10px;
+      padding: 6px 9px;
       border-radius: 9px;
       background: #1e293b;
       color: #e2e8f0;
@@ -254,18 +364,39 @@
       border-color: rgba(56, 189, 248, 0.4);
       color: #7dd3fc;
     }
+    .btn-share {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
     .card.found .btn-maps {
       background: #22c55e;
       border-color: #22c55e;
       color: #052e16;
     }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 50;
+    }
   </style>
 </head>
-<body class="defcon-5">
+<body class="sick-0">
   <header>
     <div>
-      <div class="brand">SoCal Hop Command</div>
-      <h1>&#127866; Pliny Radar</h1>
+      <div class="brand">Pliny Hunters</div>
+      <h1>&#127866; Pliny Radar &#127807;</h1>
+      <div class="countdown-pill" id="release-countdown">Calculating Feb drop window...</div>
     </div>
     <div class="header-actions">
       <button id="sim-btn" onclick="toggleSim()">Test Alert</button>
@@ -273,59 +404,107 @@
     </div>
   </header>
 
-  <section class="radar-panel">
-    <div class="radar-top">
+  <div class="intel-stack">
+    <details class="spec-card">
+      <summary>
+        <span>&#127919; Scouting Report: Pliny the Younger Specs</span>
+        <span class="spec-chevron">Expand &#9662;</span>
+      </summary>
+      <div class="spec-grid">
+        <div class="spec-item"><div class="spec-label">Style</div><div class="spec-val">Triple IPA (Triple Dry-Hopped)</div></div>
+        <div class="spec-item"><div class="spec-label">Strength</div><div class="spec-val">10.25% ABV &bull; ~90+ IBU</div></div>
+        <div class="spec-item"><div class="spec-label">Brewery</div><div class="spec-val">Russian River (Windsor / Santa Rosa)</div></div>
+        <div class="spec-item"><div class="spec-label">Crew Rule</div><div class="spec-val">First one there saves a bar stool</div></div>
+      </div>
+    </details>
+
+    <details class="spec-card">
+      <summary>
+        <span>&#128220; Lore &amp; Recipe: The Name, Hops &amp; Flavor</span>
+        <span class="spec-chevron">Expand &#9662;</span>
+      </summary>
+      <div class="lore-body">
+        <p><strong>Who Was Pliny the Elder?</strong> Gaius Plinius Secundus (23&ndash;79 AD) was a Roman author, naturalist, and naval commander who wrote <em>Naturalis Historia</em>&mdash;the first encyclopedia to document the hop plant (calling it <em>Lupus salictarius</em>, or &ldquo;wolf of the willows&rdquo;). When brewmaster Vinnie Cilurzo created one of America&rsquo;s first Double IPAs in 2000, he named it after the man who first wrote about hops.</p>
+        <p><strong>Who Was Pliny the Younger?</strong> Pliny the Younger (61&ndash;c. 113 AD) was Pliny the Elder&rsquo;s nephew and adopted son&mdash;a Roman lawyer, senator, and magistrate whose surviving letters gave history its eyewitness account of the 79 AD eruption of Mount Vesuvius (which killed his uncle). When Cilurzo pushed the Double IPA recipe into an even bigger Triple IPA in 2005, naming it after the Younger was a natural sequel.</p>
+        <p><strong>What Goes Into Each Year&rsquo;s Batch:</strong> Russian River tweaks the hop bill slightly every year while keeping a lean, dry-finishing malt base (mostly 2-row pale malt plus simple sugar so it drinks dangerously crisp for 10.25% ABV). Recent releases layer massive kettle, whirlpool, and triple dry-hop additions of <strong>Simcoe, Amarillo, Citra, Mosaic, Nectaron, Tangier, and Warrior</strong>.</p>
+        <p><strong>How It Gets Its Flavor:</strong> Because the malt bill stays light and dry rather than syrupy or caramel-heavy, those layered hop oils take center stage&mdash;delivering an explosive nose and palate of <strong>bright citrus, stone fruit, tropical lychee, and sticky fresh pine</strong> without feeling heavy.</p>
+      </div>
+    </details>
+  </div>
+
+  <section class="meter-panel">
+    <div class="meter-top">
       <div class="radar-scope">
-        <div class="blip" style="top: 22px; left: 48px;"></div>
-        <div class="blip" style="top: 50px; left: 26px;"></div>
+        <div class="blip" style="top: 20px; left: 44px;"></div>
+        <div class="blip" style="top: 46px; left: 22px;"></div>
       </div>
       <div>
-        <div class="defcon-badge" id="defcon-badge">DEFCON 5</div>
-        <div class="defcon-title" id="defcon-title">ALL QUIET ON THE HOP FRONT</div>
-        <div class="defcon-sub" id="last-updated">Initializing radar...</div>
+        <div class="sick-badge" id="sick-badge">CALL OUT SICK LVL 0</div>
+        <div class="sick-title" id="sick-title">Hydrate &amp; behave. Nothing pouring.</div>
+        <div class="sick-sub" id="last-updated">Initializing tap radar...</div>
       </div>
     </div>
-    <div class="defcon-meter">
-      <div class="seg active" id="seg-5">LVL 5</div>
-      <div class="seg" id="seg-4">LVL 4</div>
-      <div class="seg" id="seg-3">LVL 3</div>
-      <div class="seg" id="seg-2">LVL 2</div>
+    <div class="sick-meter">
+      <div class="seg active" id="seg-0">LVL 0</div>
       <div class="seg" id="seg-1">LVL 1</div>
+      <div class="seg" id="seg-2">LVL 2</div>
+      <div class="seg" id="seg-3">LVL 3</div>
+      <div class="seg" id="seg-4">LVL 4+</div>
     </div>
   </section>
 
-  <div class="filters">
-    <button class="tab active" onclick="setFilter('ALL', this)">All (21)</button>
-    <button class="tab" onclick="setFilter('OC', this)">Orange County</button>
-    <button class="tab" onclick="setFilter('LA', this)">LA / South Bay</button>
-    <button class="tab" onclick="setFilter('SD', this)">San Diego</button>
+  <div class="controls-row">
+    <div class="filters">
+      <button class="tab active" onclick="setFilter('ALL', this)">All (21)</button>
+      <button class="tab" onclick="setFilter('OC', this)">OC</button>
+      <button class="tab" onclick="setFilter('LA', this)">LA / South Bay</button>
+      <button class="tab" onclick="setFilter('SD', this)">San Diego</button>
+    </div>
+    <div class="loc-controls">
+      <button id="gps-btn" onclick="useLiveLocation()">&#128205; From Long Beach</button>
+      <button id="sort-btn" class="active-btn" onclick="toggleSort()">Sorted: Nearest</button>
+    </div>
   </div>
 
   <div id="locations-list"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
+    // Default origin: Long Beach, CA (updates automatically when "Use My GPS" is tapped)
+    var userLat = 33.7701;
+    var userLon = -118.1937;
+    var usingLiveGps = false;
+
     const VENUE_INFO = {
-      "Bottlecraft Long Beach": { region: "LA", url: "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688", addr: "Bottlecraft Long Beach, 4200 Atlantic Ave, Long Beach, CA" },
-      "Haven Craft Kitchen & Bar": { region: "OC", url: "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904", addr: "Haven Craft Kitchen + Bar, 190 S Glassell St, Orange, CA" },
-      "Tustin Brewing Company": { region: "OC", url: "https://www.taphunter.com/location/tustin-brewing-company/49586801", addr: "Tustin Brewing Company, 13011 Newport Ave, Tustin, CA" },
-      "Father's Office (Santa Monica)": { region: "LA", url: "https://fathersoffice.com/menus/santa-monica/", addr: "Father's Office, 1018 Montana Ave, Santa Monica, CA" },
-      "Verdugo Bar": { region: "LA", url: "http://www.verdugobar.com/", addr: "Verdugo Bar, 3408 Verdugo Rd, Los Angeles, CA" },
-      "The Hermosillo": { region: "LA", url: "https://www.beermenus.com/places/10887-the-hermosillo", addr: "The Hermosillo, 5125 York Blvd, Los Angeles, CA" },
-      "Tony's Darts Away": { region: "LA", url: "https://www.tonysda.com/beer", addr: "Tony's Darts Away, 1710 W Magnolia Blvd, Burbank, CA" },
-      "Surly Goat (WeHo)": { region: "LA", url: "https://www.surlygoat.com/west-hollywood.html", addr: "Surly Goat, 7929 Santa Monica Blvd, West Hollywood, CA" },
-      "Surly Goat (Encino)": { region: "LA", url: "https://www.surlygoat.com/encino.html", addr: "Surly Goat Encino, 17337 Ventura Blvd, Encino, CA" },
-      "Select Beer Store": { region: "LA", url: "http://www.selectbeerstore.com/drafts", addr: "Select Beer Store, 1613 S Pacific Coast Hwy, Redondo Beach, CA" },
-      "Green Cheek (Costa Mesa Direct)": { region: "OC", url: "https://greencheekbeer.com/costa-mesa", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
-      "Green Cheek (Orange)": { region: "OC", url: "https://untappd.com/v/green-cheek-beer-co-orange/6369852", addr: "Green Cheek Beer Co, 2294 N Batavia St, Orange, CA" },
-      "Green Cheek (Costa Mesa)": { region: "OC", url: "https://untappd.com/v/green-cheek-beer-co-costa-mesa/9741719", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
-      "Green Cheek (Sunset Beach)": { region: "OC", url: "https://untappd.com/v/green-cheek-beer-co-sunset-beach/11454613", addr: "Green Cheek Beer Co, 16687 Pacific Coast Hwy, Sunset Beach, CA" },
-      "Green Cheek (Oceanside)": { region: "SD", url: "https://untappd.com/v/green-cheek-beer-co-oceanside/12521050", addr: "Green Cheek Beer Co, 601 S Coast Hwy, Oceanside, CA" },
-      "Hollingshead's Delicatessen": { region: "OC", url: "https://untappd.com/v/hollingsheads-delicatessen/2091", addr: "Hollingshead's Delicatessen, 368 S Main St, Orange, CA" },
-      "O'Brien's Pub": { region: "SD", url: "https://untappd.com/v/obriens-pub/1352", addr: "O'Brien's Pub, 4646 Convoy St, San Diego, CA" },
-      "The Cellar Bottle Shop": { region: "OC", url: "https://untappd.com/v/the-cellar-bottle-shop-and-tasting-room/2140961", addr: "The Cellar Bottle Shop, 14332 Holt Ave, Tustin, CA" },
-      "Native Son (Santa Ana)": { region: "OC", url: "https://untappd.com/v/native-son-santa-ana/1884559", addr: "Native Son Alehouse, 305 E 4th St, Santa Ana, CA" },
-      "Beachwood Brewing": { region: "OC", url: "https://untappd.com/v/beachwood-brewing-and-distilling/4166665", addr: "Beachwood Brewing, Huntington Beach, CA" },
-      "Selma's Chicago Pizzeria": { region: "OC", url: "https://untappd.com/v/selmas-chicago-pizzeria-and-tap-room-rancho-santa-margarita/8788", addr: "Selma's Chicago Pizzeria, 30461 Avenida De Las Flores, Rancho Santa Margarita, CA" }
+      "Bottlecraft Long Beach": { region: "LA", lat: 33.8339, lon: -118.1886, url: "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688", addr: "Bottlecraft Long Beach, 4200 Atlantic Ave, Long Beach, CA" },
+      "Haven Craft Kitchen & Bar": { region: "OC", lat: 33.7879, lon: -117.8531, url: "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904", addr: "Haven Craft Kitchen + Bar, 190 S Glassell St, Orange, CA" },
+      "Tustin Brewing Company": { region: "OC", lat: 33.7463, lon: -117.8208, url: "https://www.taphunter.com/location/tustin-brewing-company/49586801", addr: "Tustin Brewing Company, 13011 Newport Ave, Tustin, CA" },
+      "Father's Office (Santa Monica)": { region: "LA", lat: 34.0323, lon: -118.4944, url: "https://fathersoffice.com/menus/santa-monica/", addr: "Father's Office, 1018 Montana Ave, Santa Monica, CA" },
+      "Verdugo Bar": { region: "LA", lat: 34.1292, lon: -118.2342, url: "http://www.verdugobar.com/", addr: "Verdugo Bar, 3408 Verdugo Rd, Los Angeles, CA" },
+      "The Hermosillo": { region: "LA", lat: 34.1197, lon: -118.1883, url: "https://www.beermenus.com/places/10887-the-hermosillo", addr: "The Hermosillo, 5125 York Blvd, Los Angeles, CA" },
+      "Tony's Darts Away": { region: "LA", lat: 34.1733, lon: -118.3282, url: "https://www.tonysda.com/beer", addr: "Tony's Darts Away, 1710 W Magnolia Blvd, Burbank, CA" },
+      "Surly Goat (WeHo)": { region: "LA", lat: 34.0906, lon: -118.3635, url: "https://www.surlygoat.com/west-hollywood.html", addr: "Surly Goat, 7929 Santa Monica Blvd, West Hollywood, CA" },
+      "Surly Goat (Encino)": { region: "LA", lat: 34.1586, lon: -118.5091, url: "https://www.surlygoat.com/encino.html", addr: "Surly Goat Encino, 17337 Ventura Blvd, Encino, CA" },
+      "Select Beer Store": { region: "LA", lat: 33.8304, lon: -118.3895, url: "http://www.selectbeerstore.com/drafts", addr: "Select Beer Store, 1613 S Pacific Coast Hwy, Redondo Beach, CA" },
+      "Green Cheek (Costa Mesa Direct)": { region: "OC", lat: 33.6819, lon: -117.8935, url: "https://greencheekbeer.com/costa-mesa", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
+      "Green Cheek (Orange)": { region: "OC", lat: 33.8168, lon: -117.8559, url: "https://untappd.com/v/green-cheek-beer-co-orange/6369852", addr: "Green Cheek Beer Co, 2294 N Batavia St, Orange, CA" },
+      "Green Cheek (Costa Mesa)": { region: "OC", lat: 33.6819, lon: -117.8935, url: "https://untappd.com/v/green-cheek-beer-co-costa-mesa/9741719", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
+      "Green Cheek (Sunset Beach)": { region: "OC", lat: 33.7192, lon: -118.0751, url: "https://untappd.com/v/green-cheek-beer-co-sunset-beach/11454613", addr: "Green Cheek Beer Co, 16687 Pacific Coast Hwy, Sunset Beach, CA" },
+      "Green Cheek (Oceanside)": { region: "SD", lat: 33.1924, lon: -117.3788, url: "https://untappd.com/v/green-cheek-beer-co-oceanside/12521050", addr: "Green Cheek Beer Co, 601 S Coast Hwy, Oceanside, CA" },
+      "Hollingshead's Delicatessen": { region: "OC", lat: 33.7848, lon: -117.8534, url: "https://untappd.com/v/hollingsheads-delicatessen/2091", addr: "Hollingshead's Delicatessen, 368 S Main St, Orange, CA" },
+      "O'Brien's Pub": { region: "SD", lat: 32.8245, lon: -117.1552, url: "https://untappd.com/v/obriens-pub/1352", addr: "O'Brien's Pub, 4646 Convoy St, San Diego, CA" },
+      "The Cellar Bottle Shop": { region: "OC", lat: 33.7438, lon: -117.8112, url: "https://untappd.com/v/the-cellar-bottle-shop-and-tasting-room/2140961", addr: "The Cellar Bottle Shop, 14332 Holt Ave, Tustin, CA" },
+      "Native Son (Santa Ana)": { region: "OC", lat: 33.7475, lon: -117.8662, url: "https://untappd.com/v/native-son-santa-ana/1884559", addr: "Native Son Alehouse, 305 E 4th St, Santa Ana, CA" },
+      "Beachwood Brewing": { region: "OC", lat: 33.6612, lon: -118.0021, url: "https://untappd.com/v/beachwood-brewing-and-distilling/4166665", addr: "Beachwood Brewing, Huntington Beach, CA" },
+      "Selma's Chicago Pizzeria": { region: "OC", lat: 33.6435, lon: -117.6031, url: "https://untappd.com/v/selmas-chicago-pizzeria-and-tap-room-rancho-santa-margarita/8788", addr: "Selma's Chicago Pizzeria, 30461 Avenida De Las Flores, Rancho Santa Margarita, CA" }
+    };
+
+    const SICK_LEVELS = {
+      0: { badge: "CALL OUT SICK LVL 0", title: "Hydrate & behave. Nothing pouring." },
+      1: { badge: "CALL OUT SICK LVL 1", title: "Check your PTO balance." },
+      2: { badge: "CALL OUT SICK LVL 2", title: "Start coughing in front of your boss." },
+      3: { badge: "CALL OUT SICK LVL 3", title: "Doctor's note drafted. Keys in hand." },
+      4: { badge: "CALL OUT SICK LVL 4+", title: "DROP EVERYTHING. MYSTERIOUS STOMACH FLU." }
     };
 
     const DEFAULT_DATA = {
@@ -337,13 +516,116 @@
 
     var currentFilter = "ALL";
     var simMode = false;
+    var sortByNearest = true;
     var cachedData = DEFAULT_DATA;
+
+    function haversineMiles(lat1, lon1, lat2, lon2) {
+      var R = 3958.8;
+      var toRad = function(deg) { return deg * Math.PI / 180; };
+      var dLat = toRad(lat2 - lat1);
+      var dLon = toRad(lon2 - lon1);
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function estimateTrafficEta(straightMiles) {
+      // Convert crow-flies miles to estimated freeway/surface road miles (~1.22x)
+      var roadMiles = straightMiles * 1.22;
+      var now = new Date();
+      var day = now.getDay(); // 0=Sun, 6=Sat
+      var hour = now.getHours();
+      var isWeekday = day >= 1 && day <= 5;
+      var isRushHour = isWeekday && ((hour >= 7 && hour <= 9) || (hour >= 15 && hour <= 19));
+      var avgMph = isRushHour ? 26 : 38;
+      var mins = Math.max(5, Math.round((roadMiles / avgMph) * 60 + 3));
+      var tag = isRushHour ? " (rush hr)" : "";
+      if (mins >= 60) {
+        var hrs = Math.floor(mins / 60);
+        var rem = mins % 60;
+        return "~" + hrs + "h " + rem + "m" + tag;
+      }
+      return "~" + mins + " min" + tag;
+    }
+
+    function useLiveLocation() {
+      var btn = document.getElementById("gps-btn");
+      if (!navigator.geolocation) {
+        showToast("GPS not supported in this browser");
+        return;
+      }
+      btn.textContent = "Locating...";
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          userLat = pos.coords.latitude;
+          userLon = pos.coords.longitude;
+          usingLiveGps = true;
+          sortByNearest = true;
+          btn.classList.add("active-btn");
+          btn.innerHTML = "&#128205; Live GPS";
+          document.getElementById("sort-btn").classList.add("active-btn");
+          document.getElementById("sort-btn").textContent = "Sorted: Nearest";
+          showToast("Sorted from your live GPS location");
+          render(cachedData);
+        },
+        function() {
+          btn.innerHTML = "&#128205; From Long Beach";
+          showToast("Location blocked — using Long Beach default");
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    }
+
+    function updateCountdown() {
+      var now = new Date();
+      var year = now.getMonth() > 1 || (now.getMonth() === 1 && now.getDate() > 7) ? now.getFullYear() + 1 : now.getFullYear();
+      var feb1 = new Date(year, 1, 1);
+      var firstFridayOffset = (5 - feb1.getDay() + 7) % 7;
+      var target = new Date(year, 1, 1 + firstFridayOffset, 11, 0, 0);
+      var diffMs = target - now;
+      if (diffMs <= 0) {
+        document.getElementById("release-countdown").textContent = "Release window active — stay ready";
+        return;
+      }
+      var days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      var hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      document.getElementById("release-countdown").textContent =
+        "Target Feb Release Kickoff: " + days + "d " + hours + "h";
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(function() { el.style.display = "none"; }, 2400);
+    }
+
+    function shareSpot(name, mapsUrl, isFound) {
+      var text = isFound
+        ? "Pliny the Younger just tapped at " + name + "! Who's calling out sick?"
+        : "Scouting " + name + " on Pliny Radar:";
+      if (navigator.share) {
+        navigator.share({ title: "Pliny Radar", text: text, url: mapsUrl }).catch(function() {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text + " " + mapsUrl);
+        showToast("Copied crew alert + Maps link");
+      }
+    }
 
     function toggleSim() {
       simMode = !simMode;
       var btn = document.getElementById("sim-btn");
-      btn.classList.toggle("sim-active", simMode);
+      btn.classList.toggle("active-btn", simMode);
       btn.textContent = simMode ? "Exit Sim" : "Test Alert";
+      render(cachedData);
+    }
+
+    function toggleSort() {
+      sortByNearest = !sortByNearest;
+      var btn = document.getElementById("sort-btn");
+      btn.classList.toggle("active-btn", sortByNearest);
+      btn.textContent = sortByNearest ? "Sorted: Nearest" : "Sort: Default";
       render(cachedData);
     }
 
@@ -354,60 +636,62 @@
       render(cachedData);
     }
 
-    function updateDefcon(foundCount) {
-      var level = 5;
-      var title = "ALL QUIET ON THE HOP FRONT";
-      if (foundCount >= 4) {
-        level = 1;
-        title = "FULL INVASION: " + foundCount + " SPOTS POURING!";
-      } else if (foundCount >= 2) {
-        level = 2;
-        title = "MULTIPLE KEGS TAPPED (" + foundCount + " SPOTS)";
-      } else if (foundCount === 1) {
-        level = 3;
-        title = "FIRST KEG SPOTTED - DEPLOY NOW";
-      }
-
-      document.body.className = "defcon-" + level;
-      document.getElementById("defcon-badge").textContent = "DEFCON " + level;
-      document.getElementById("defcon-title").textContent = title;
-      [5, 4, 3, 2, 1].forEach(function(n) {
+    function updateSickMeter(foundCount) {
+      var level = Math.min(4, foundCount);
+      var info = SICK_LEVELS[level];
+      document.body.className = "sick-" + level;
+      document.getElementById("sick-badge").textContent = info.badge;
+      document.getElementById("sick-title").textContent = info.title;
+      [0, 1, 2, 3, 4].forEach(function(n) {
         document.getElementById("seg-" + n).classList.toggle("active", n === level);
       });
     }
 
     function render(data) {
       var locations = data.locations.map(function(loc) {
-        var meta = VENUE_INFO[loc.name] || { region: "LA", addr: loc.name };
-        var isSimulatedHit = simMode && (loc.name === "Bottlecraft Long Beach" || loc.name === "Green Cheek (Costa Mesa)");
+        var meta = VENUE_INFO[loc.name] || { region: "LA", lat: userLat, lon: userLon, addr: loc.name };
+        var isSimHit = simMode && (loc.name === "Bottlecraft Long Beach" || loc.name === "Green Cheek (Costa Mesa)");
+        var miles = haversineMiles(userLat, userLon, meta.lat, meta.lon);
+        var eta = estimateTrafficEta(miles);
         return {
           name: loc.name,
           url: loc.url,
           status: loc.status,
-          found: Boolean(loc.found) || isSimulatedHit,
+          found: Boolean(loc.found) || isSimHit,
           region: meta.region,
+          miles: miles,
+          eta: eta,
           mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(meta.addr)
         };
       });
 
       var foundCount = locations.filter(function(l) { return l.found; }).length;
-      updateDefcon(foundCount);
+      updateSickMeter(foundCount);
 
       var filtered = locations
         .filter(function(l) { return currentFilter === "ALL" || l.region === currentFilter; })
-        .sort(function(a, b) { return Number(b.found) - Number(a.found); });
+        .sort(function(a, b) {
+          if (Number(b.found) !== Number(a.found)) return Number(b.found) - Number(a.found);
+          if (sortByNearest) return a.miles - b.miles;
+          return 0;
+        });
 
       document.getElementById("locations-list").innerHTML = filtered.map(function(loc) {
         var statusLabel = loc.found ? "ON TAP NOW" : (loc.status === "error" ? "RETRYING" : "STANDBY");
+        var distLabel = loc.miles.toFixed(1) + " mi";
         return (
           '<div class="card ' + (loc.found ? 'found' : '') + '">' +
-            '<div>' +
-              '<div class="spot-meta">' + loc.region + ' &bull; ' + statusLabel + '</div>' +
+            '<div class="spot-info">' +
+              '<div class="spot-meta">' + loc.region + ' &bull; ' + distLabel + ' &bull; ' + statusLabel + '</div>' +
               '<div class="spot-name">' + loc.name + '</div>' +
             '</div>' +
-            '<div class="card-actions">' +
-              '<a class="btn-link" href="' + loc.url + '" target="_blank" rel="noopener">Tap List</a>' +
-              '<a class="btn-link btn-maps" href="' + loc.mapsUrl + '" target="_blank" rel="noopener">Maps &#8599;</a>' +
+            '<div class="right-col">' +
+              '<span class="eta-pill">&#128663; ETA ' + loc.eta + '</span>' +
+              '<div class="card-actions">' +
+                '<button class="btn-link btn-share" onclick="shareSpot(\'' + loc.name.replace(/'/g, "\\'") + '\', \'' + loc.mapsUrl + '\', ' + loc.found + ')">Share</button>' +
+                '<a class="btn-link" href="' + loc.url + '" target="_blank" rel="noopener">Menu</a>' +
+                '<a class="btn-link btn-maps" href="' + loc.mapsUrl + '" target="_blank" rel="noopener">Maps &#8599;</a>' +
+              '</div>' +
             '</div>' +
           '</div>'
         );
@@ -416,6 +700,7 @@
 
     function loadStatus() {
       var updatedEl = document.getElementById("last-updated");
+      updateCountdown();
       render(cachedData);
       fetch("status.json?t=" + Date.now())
         .then(function(res) {
