@@ -2,9 +2,9 @@ name: Beer Monitor Bot
 
 on:
   schedule:
-    # This runs every 15 minutes (GitHub's fastest free tier)
-    - cron: '*/5 * * * *'
-  workflow_dispatch: # This adds a button so you can run it manually to test
+    # Runs every 15 minutes
+    - cron: '*/15 * * * *'
+  workflow_dispatch: # Manual test button
 
 jobs:
   build:
@@ -25,6 +25,5 @@ jobs:
 
       - name: Run Scraper
         env:
-          # This pulls your hidden password from the Secrets vault
           EMAIL_PASS: ${{ secrets.EMAIL_PASSWORD }}
         run: python monitor.py
