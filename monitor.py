@@ -1,4 +1,5 @@
 import os
+import json
 import requests
 import smtplib
 from email.message import EmailMessage
@@ -6,48 +7,37 @@ import datetime
 from bs4 import BeautifulSoup
 
 # --- CONFIGURATION ---
-
 TARGET_PRODUCT = "Pliny the Younger"
 
-# --- URL LISTS ---
-
-# GROUP 1: Standard Websites (TapHunter, BeerMenus, Direct Tap Lists)
-STANDARD_URLS = [
-    # Original Spots
-    "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688",
-    "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904",
-    "https://www.taphunter.com/location/tustin-brewing-company/49586801",
-    "https://fathersoffice.com/menus/santa-monica/",
-    "http://www.verdugobar.com/",
-    
-    # New 2026 LA & OC Drop Spots + Direct Green Cheek Fallback
-    "https://www.beermenus.com/places/10887-the-hermosillo",
-    "https://www.tonysda.com/beer",
-    "https://www.surlygoat.com/west-hollywood.html",
-    "https://www.surlygoat.com/encino.html",
-    "http://www.selectbeerstore.com/drafts",
-    "https://greencheekbeer.com/costa-mesa"
+# --- URL LISTS (Name + URL pairs for clean UI display) ---
+STANDARD_SPOTS = [
+    {"name": "Bottlecraft Long Beach", "url": "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688"},
+    {"name": "Haven Craft Kitchen & Bar", "url": "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904"},
+    {"name": "Tustin Brewing Company", "url": "https://www.taphunter.com/location/tustin-brewing-company/49586801"},
+    {"name": "Father's Office (Santa Monica)", "url": "https://fathersoffice.com/menus/santa-monica/"},
+    {"name": "Verdugo Bar", "url": "http://www.verdugobar.com/"},
+    {"name": "The Hermosillo", "url": "https://www.beermenus.com/places/10887-the-hermosillo"},
+    {"name": "Tony's Darts Away", "url": "https://www.tonysda.com/beer"},
+    {"name": "Surly Goat (WeHo)", "url": "https://www.surlygoat.com/west-hollywood.html"},
+    {"name": "Surly Goat (Encino)", "url": "https://www.surlygoat.com/encino.html"},
+    {"name": "Select Beer Store", "url": "http://www.selectbeerstore.com/drafts"},
+    {"name": "Green Cheek (Costa Mesa Direct)", "url": "https://greencheekbeer.com/costa-mesa"}
 ]
 
-# GROUP 2: Untappd Pages (Smart Scraper via BeautifulSoup)
-# Targets specifically the "Beer Menu" and "Recent Activity" sections
-UNTAPPD_URLS = [
-    # Green Cheek Locations
-    "https://untappd.com/v/green-cheek-beer-co-orange/6369852",
-    "https://untappd.com/v/green-cheek-beer-co-costa-mesa/9741719",
-    "https://untappd.com/v/green-cheek-beer-co-sunset-beach/11454613",
-    "https://untappd.com/v/green-cheek-beer-co-oceanside/12521050",
-
-    # Other High-Probability Spots
-    "https://untappd.com/v/hollingsheads-delicatessen/2091",
-    "https://untappd.com/v/obriens-pub/1352", 
-    "https://untappd.com/v/the-cellar-bottle-shop-and-tasting-room/2140961",
-    "https://untappd.com/v/native-son-santa-ana/1884559",
-    "https://untappd.com/v/beachwood-brewing-and-distilling/4166665",
-    "https://untappd.com/v/selmas-chicago-pizzeria-and-tap-room-rancho-santa-margarita/8788"
+UNTAPPD_SPOTS = [
+    {"name": "Green Cheek (Orange)", "url": "https://untappd.com/v/green-cheek-beer-co-orange/6369852"},
+    {"name": "Green Cheek (Costa Mesa)", "url": "https://untappd.com/v/green-cheek-beer-co-costa-mesa/9741719"},
+    {"name": "Green Cheek (Sunset Beach)", "url": "https://untappd.com/v/green-cheek-beer-co-sunset-beach/11454613"},
+    {"name": "Green Cheek (Oceanside)", "url": "https://untappd.com/v/green-cheek-beer-co-oceanside/12521050"},
+    {"name": "Hollingshead's Delicatessen", "url": "https://untappd.com/v/hollingsheads-delicatessen/2091"},
+    {"name": "O'Brien's Pub", "url": "https://untappd.com/v/obriens-pub/1352"},
+    {"name": "The Cellar Bottle Shop", "url": "https://untappd.com/v/the-cellar-bottle-shop-and-tasting-room/2140961"},
+    {"name": "Native Son (Santa Ana)", "url": "https://untappd.com/v/native-son-santa-ana/1884559"},
+    {"name": "Beachwood Brewing", "url": "https://untappd.com/v/beachwood-brewing-and-distilling/4166665"},
+    {"name": "Selma's Chicago Pizzeria", "url": "https://untappd.com/v/selmas-chicago-pizzeria-and-tap-room-rancho-santa-margarita/8788"}
 ]
 
-ALL_URLS = STANDARD_URLS + UNTAPPD_URLS
+ALL_SPOTS = STANDARD_SPOTS + UNTAPPD_SPOTS
 
 # --- EMAIL & AUTHENTICATION ---
 EMAIL_ADDRESS = "gabrcruz90@gmail.com"
@@ -58,10 +48,7 @@ headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
 }
 
-# --- FUNCTIONS ---
-
 def send_email_alert(url):
-    """Sends the email alert to the group"""
     try:
         msg = EmailMessage()
         msg.set_content(f"Your friend Gabe thought you might like to know that {TARGET_PRODUCT} is now at:\n{url}\n\nGo get it before its gone.")
@@ -77,64 +64,68 @@ def send_email_alert(url):
         print(f"-> Failed to send email: {e}")
 
 def check_untappd(url, html_text):
-    """
-    Smart scraping for Untappd. 
-    Looks specifically inside the 'Beer List' and 'Recent Activity' sections 
-    to avoid false positives (like 'Suggested Beers').
-    """
     soup = BeautifulSoup(html_text, 'html.parser')
-    
-    # 1. Check the official Menu/Beer List
-    menu_items = soup.find_all(class_="beer-details")
-    for item in menu_items:
+    for item in soup.find_all(class_="beer-details"):
         if TARGET_PRODUCT.lower() in item.get_text().lower():
-            print(f"   (Found in Menu at {url})")
             return True
-
-    # 2. Check Recent Check-ins (Live Feed)
-    checkins = soup.find_all(class_="checkin")
-    for checkin in checkins:
+    for checkin in soup.find_all(class_="checkin"):
         beer_name_div = checkin.find(class_="beer")
         if beer_name_div and TARGET_PRODUCT.lower() in beer_name_div.get_text().lower():
-            print(f"   (Found in Recent Activity at {url})")
             return True
-                
     return False
 
 def check_standard_page(html_text):
-    """Checks page text after stripping <script> and <style> blocks (avoids Wix viewer model noise)."""
     soup = BeautifulSoup(html_text, 'html.parser')
     for tag in soup(["script", "style"]):
         tag.decompose()
-    page_text = soup.get_text(" ", strip=True).lower()
-    return TARGET_PRODUCT.lower() in page_text
+    return TARGET_PRODUCT.lower() in soup.get_text(" ", strip=True).lower()
 
 def check_beer():
-    print(f"[{datetime.datetime.now()}] Starting multi-site check across {len(ALL_URLS)} locations...")
+    now_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    print(f"[{now_utc}] Starting multi-site check across {len(ALL_SPOTS)} locations...")
     
+    results = []
     found_any = False
     
-    for url in ALL_URLS:
+    for spot in ALL_SPOTS:
+        name = spot["name"]
+        url = spot["url"]
+        is_present = False
+        status = "clear"
+        
         try:
-            print(f"Checking: {url}...")
+            print(f"Checking: {name}...")
             response = requests.get(url, headers=headers, timeout=10)
-            
-            is_present = False
-            
             if "untappd.com" in url:
-                if check_untappd(url, response.text):
-                    is_present = True
+                is_present = check_untappd(url, response.text)
             else:
-                if check_standard_page(response.text):
-                    is_present = True
+                is_present = check_standard_page(response.text)
 
             if is_present:
-                print(f"!!! FOUND IT AT: {url} !!!")
+                print(f"!!! FOUND IT AT: {name} ({url}) !!!")
                 send_email_alert(url)
                 found_any = True
-                
+                status = "found"
         except Exception as e:
-            print(f"Error checking {url}: {e}")
+            print(f"Error checking {name}: {e}")
+            status = "error"
+            
+        results.append({
+            "name": name,
+            "url": url,
+            "found": is_present,
+            "status": status
+        })
+
+    # Write status.json for the iOS PWA frontend
+    payload = {
+        "target": TARGET_PRODUCT,
+        "last_checked_utc": now_utc,
+        "found_count": sum(1 for r in results if r["found"]),
+        "locations": results
+    }
+    with open("status.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
 
     if not found_any:
         print("Scanned all sites. No matches found.")
