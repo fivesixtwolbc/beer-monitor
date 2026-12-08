@@ -1,0 +1,133 @@
+{
+  "target": "Pliny the Younger",
+  "last_checked_utc": "2026-12-08T20:39:30.198869+00:00",
+  "found_count": 0,
+  "locations": [
+    {
+      "name": "Bottlecraft Long Beach",
+      "url": "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Haven Craft Kitchen & Bar",
+      "url": "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Tustin Brewing Company",
+      "url": "https://www.taphunter.com/location/tustin-brewing-company/49586801",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Father's Office (Santa Monica)",
+      "url": "https://fathersoffice.com/menus/santa-monica/",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Verdugo Bar",
+      "url": "http://www.verdugobar.com/",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "The Hermosillo",
+      "url": "https://www.beermenus.com/places/10887-the-hermosillo",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Tony's Darts Away",
+      "url": "https://www.tonysda.com/beer",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Surly Goat (WeHo)",
+      "url": "https://www.surlygoat.com/west-hollywood.html",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Surly Goat (Encino)",
+      "url": "https://www.surlygoat.com/encino.html",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Select Beer Store",
+      "url": "http://www.selectbeerstore.com/drafts",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Green Cheek (Costa Mesa Direct)",
+      "url": "https://greencheekbeer.com/costa-mesa",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Green Cheek (Orange)",
+      "url": "https://untappd.com/v/green-cheek-beer-co-orange/6369852",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Green Cheek (Costa Mesa)",
+      "url": "https://untappd.com/v/green-cheek-beer-co-costa-mesa/9741719",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Green Cheek (Sunset Beach)",
+      "url": "https://untappd.com/v/green-cheek-beer-co-sunset-beach/11454613",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Green Cheek (Oceanside)",
+      "url": "https://untappd.com/v/green-cheek-beer-co-oceanside/12521050",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Hollingshead's Delicatessen",
+      "url": "https://untappd.com/v/hollingsheads-delicatessen/2091",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "O'Brien's Pub",
+      "url": "https://untappd.com/v/obriens-pub/1352",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "The Cellar Bottle Shop",
+      "url": "https://untappd.com/v/the-cellar-bottle-shop-and-tasting-room/2140961",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Native Son (Santa Ana)",
+      "url": "https://untappd.com/v/native-son-santa-ana/1884559",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Beachwood Brewing",
+      "url": "https://untappd.com/v/beachwood-brewing-and-distilling/4166665",
+      "found": false,
+      "status": "clear"
+    },
+    {
+      "name": "Selma's Chicago Pizzeria",
+      "url": "https://untappd.com/v/selmas-chicago-pizzeria-and-tap-room-rancho-santa-margarita/8788",
+      "found": false,
+      "status": "clear"
+    }
+  ]
+}
