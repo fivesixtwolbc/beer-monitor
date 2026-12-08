@@ -5,107 +5,321 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Pliny Radar" />
+  <meta name="apple-mobile-web-app-title" content="Pliny DEFCON" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/931/931949.png" />
-  <title>Pliny Radar</title>
+  <title>Pliny DEFCON Radar</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #070b14;
+      --panel: #0f172a;
+      --border: #1e293b;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.15);
-      --amber: #f59e0b;
+      --muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+    body.defcon-3 { --accent: #facc15; --accent-glow: rgba(250, 204, 21, 0.28); }
+    body.defcon-2 { --accent: #fb923c; --accent-glow: rgba(251, 146, 60, 0.32); }
+    body.defcon-1 { --accent: #ef4444; --accent-glow: rgba(239, 68, 68, 0.38); }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
+      transition: background 0.3s ease;
     }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 24px; margin: 0; letter-spacing: -0.5px; }
-    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* TOP BAR */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 2px 0 0;
+      letter-spacing: -0.4px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
     button {
-      background: var(--card); color: var(--text); border: 1px solid #334155;
-      padding: 8px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .banner {
-      background: var(--card); border-radius: 14px; padding: 14px 16px;
-      margin-bottom: 16px; border: 1px solid #334155;
+    button:active { transform: scale(0.97); }
+    button.sim-active {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
     }
-    .banner.alert { background: var(--green-bg); border-color: var(--green); }
+
+    /* DEFCON RADAR PANEL */
+    .radar-panel {
+      background: radial-gradient(circle at top, var(--accent-glow), var(--panel) 72%);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 24px var(--accent-glow);
+      transition: all 0.3s ease;
+    }
+    .radar-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .radar-scope {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background:
+        radial-gradient(circle, transparent 32%, rgba(255,255,255,0.06) 33%, transparent 34%),
+        radial-gradient(circle, transparent 64%, rgba(255,255,255,0.06) 65%, transparent 66%),
+        #050911;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .radar-scope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg, var(--accent), transparent 35%);
+      opacity: 0.55;
+      border-radius: 50%;
+      animation: sweep 2.8s linear infinite;
+    }
+    .radar-scope::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .blip {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 1.2s infinite;
+      display: none;
+    }
+    body:not(.defcon-5) .blip { display: block; }
+    @keyframes sweep { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.4; }
+    }
+
+    .defcon-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #050911;
+      margin-bottom: 4px;
+    }
+    .defcon-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .defcon-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* DEFCON 5-1 SEGMENT METER */
+    .defcon-meter {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .seg {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 0;
+      border-radius: 6px;
+      background: #090f1d;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .seg.active {
+      background: var(--accent);
+      color: #050911;
+      border-color: var(--accent);
+    }
+
+    /* REGION FILTER TABS */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--panel);
+      color: #94a3b8;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* VENUE CARDS */
     .card {
-      background: var(--card); border-radius: 12px; padding: 14px 16px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-      text-decoration: none; color: inherit; border: 1px solid transparent;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .card.found { border-color: var(--green); background: var(--green-bg); }
-    .spot-name { font-weight: 600; font-size: 15px; }
-    .badge {
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: #334155; color: var(--muted);
+    .card.found {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.12);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
     }
-    .badge.found { background: var(--green); color: #052e16; }
-    .badge.error { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .spot-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+    .card.found .spot-meta { color: #4ade80; }
+    .spot-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .btn-maps {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+    .card.found .btn-maps {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #052e16;
+    }
   </style>
 </head>
-<body>
+<body class="defcon-5">
   <header>
     <div>
+      <div class="brand">SoCal Hop Command</div>
       <h1>🍺 Pliny Radar</h1>
-      <div class="subtitle" id="last-updated">Loading tap status...</div>
     </div>
-    <button onclick="loadStatus()">Refresh</button>
+    <div class="header-actions">
+      <button id="sim-btn" onclick="toggleSim()">Test Alert</button>
+      <button onclick="loadStatus()">Refresh</button>
+    </div>
   </header>
 
-  <div class="banner" id="summary-banner">Checking 21 LA &amp; OC spots...</div>
+  <section class="radar-panel">
+    <div class="radar-top">
+      <div class="radar-scope">
+        <div class="blip" style="top: 22px; left: 48px;"></div>
+        <div class="blip" style="top: 50px; left: 26px;"></div>
+      </div>
+      <div>
+        <div class="defcon-badge" id="defcon-badge">DEFCON 5</div>
+        <div class="defcon-title" id="defcon-title">ALL QUIET ON THE HOP FRONT</div>
+        <div class="defcon-sub" id="last-updated">Connecting to satellite...</div>
+      </div>
+    </div>
+    <div class="defcon-meter">
+      <div class="seg active" id="seg-5">LVL 5</div>
+      <div class="seg" id="seg-4">LVL 4</div>
+      <div class="seg" id="seg-3">LVL 3</div>
+      <div class="seg" id="seg-2">LVL 2</div>
+      <div class="seg" id="seg-1">LVL 1</div>
+    </div>
+  </section>
+
+  <div class="filters">
+    <button class="tab active" onclick="setFilter('ALL', this)">All (21)</button>
+    <button class="tab" onclick="setFilter('OC', this)">Orange County</button>
+    <button class="tab" onclick="setFilter('LA', this)">LA / South Bay</button>
+    <button class="tab" onclick="setFilter('SD', this)">San Diego</button>
+  </div>
+
   <div id="locations-list"></div>
 
   <script>
-    async function loadStatus() {
-      const updatedEl = document.getElementById("last-updated");
-      updatedEl.textContent = "Refreshing...";
-      try {
-        // Cache-busting query param so Safari always grabs the newest commit
-        const res = await fetch(`status.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error("No status.json yet");
-        const data = await res.json();
-
-        const localTime = new Date(data.last_checked_utc).toLocaleTimeString([], {
-          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
-        });
-        updatedEl.textContent = `Updated ${localTime}`;
-
-        const banner = document.getElementById("summary-banner");
-        if (data.found_count > 0) {
-          banner.className = "banner alert";
-          banner.textContent = `🚨 ${data.target} spotted at ${data.found_count} location(s)!`;
-        } else {
-          banner.className = "banner";
-          banner.textContent = `Scanning ${data.locations.length} spots — none on tap yet.`;
-        }
-
-        // Sort any FOUND spots straight to the top
-        const sorted = [...data.locations].sort((a, b) => Number(b.found) - Number(a.found));
-        const list = document.getElementById("locations-list");
-        list.innerHTML = sorted.map(loc => `
-          <a class="card ${loc.found ? 'found' : ''}" href="${loc.url}" target="_blank" rel="noopener">
-            <div class="spot-name">${loc.name}</div>
-            <span class="badge ${loc.found ? 'found' : loc.status === 'error' ? 'error' : ''}">
-              ${loc.found ? 'ON TAP' : loc.status === 'error' ? 'RETRYING' : 'CLEAR'}
-            </span>
-          </a>
-        `).join("");
-      } catch (err) {
-        updatedEl.textContent = "Waiting for first scan";
-        document.getElementById("summary-banner").textContent = "Run the GitHub workflow once to generate status.json.";
-      }
-    }
-    loadStatus();
-  </script>
-</body>
-</html>
+    // Venue directory for region tags + exact Google Maps destinations
+    const VENUE_INFO = {
+      "Bottlecraft Long Beach": { region: "LA", addr: "Bottlecraft Long Beach, 4200 Atlantic Ave, Long Beach, CA" },
+      "Haven Craft Kitchen & Bar": { region: "OC", addr: "Haven Craft Kitchen + Bar, 190 S Glassell St, Orange, CA" },
+      "Tustin Brewing Company": { region: "OC", addr: "Tustin Brewing Company, 13011 Newport Ave, Tustin, CA" },
+      "Father's Office (Santa Monica)": { region: "LA", addr: "Father's Office, 1018 Montana Ave, Santa Monica, CA" },
+      "Verdugo Bar": { region: "LA", addr: "Verdugo Bar, 3408 Verdugo Rd, Los Angeles, CA" },
+      "The Hermosillo": { region: "LA", addr: "The Hermosillo, 5125 York Blvd, Los Angeles, CA" },
+      "Tony's Darts Away": { region: "LA", addr: "Tony's Darts Away, 1710 W Magnolia Blvd, Burbank, CA" },
+      "Surly Goat (WeHo)": { region: "LA", addr: "Surly Goat, 7929 Santa Monica Blvd, West Hollywood, CA" },
+      "Surly Goat (Encino)": { region: "LA", addr: "Surly Goat Encino, 17337 Ventura Blvd, Encino, CA" },
+      "Select Beer Store": { region: "LA", addr: "Select Beer Store, 1613 S Pacific Coast Hwy, Redondo Beach, CA" },
+      "Green Cheek (Costa Mesa Direct)": { region: "OC", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
+      "Green Cheek (Orange)": { region: "OC", addr: "Green Cheek Beer Co, 2294 N Batavia St, Orange
