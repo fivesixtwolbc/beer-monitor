@@ -39,16 +39,19 @@ UNTAPPD_SPOTS = [
 
 ALL_SPOTS = STANDARD_SPOTS + UNTAPPD_SPOTS
 
-# --- EMAIL & AUTHENTICATION ---
-EMAIL_ADDRESS = "gabrcruz90@gmail.com"
+# --- EMAIL & AUTHENTICATION (Pulled from GitHub Secrets) ---
+EMAIL_ADDRESS = os.environ.get('EMAIL_USER')
 EMAIL_PASSWORD = os.environ.get('EMAIL_PASS')
-NOTIFY_EMAIL = "gabrcruz90@gmail.com, abemo22@gmail.com, ben.a.loff@gmail.com, jamesv2613@yahoo.com, scb_design@hotmail.com, drewzapp@gmail.com"
+NOTIFY_EMAIL = os.environ.get('NOTIFY_EMAIL')
 
 headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
 }
 
 def send_email_alert(url):
+    if not all([EMAIL_ADDRESS, EMAIL_PASSWORD, NOTIFY_EMAIL]):
+        print("-> Missing email secrets; skipping email alert.")
+        return
     try:
         msg = EmailMessage()
         msg.set_content(f"Your friend Gabe thought you might like to know that {TARGET_PRODUCT} is now at:\n{url}\n\nGo get it before its gone.")
@@ -117,7 +120,6 @@ def check_beer():
             "status": status
         })
 
-    # Write status.json for the iOS PWA frontend
     payload = {
         "target": TARGET_PRODUCT,
         "last_checked_utc": now_utc,
