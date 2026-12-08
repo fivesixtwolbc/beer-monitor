@@ -8,7 +8,6 @@ from bs4 import BeautifulSoup
 # --- CONFIGURATION ---
 
 TARGET_PRODUCT = "Pliny the Younger"
-# TARGET_PRODUCT = "Pliny"  # Uncomment to run a live test against Pliny the Elder
 
 # --- URL LISTS ---
 
