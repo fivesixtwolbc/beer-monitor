@@ -12,7 +12,6 @@ TARGET_PRODUCT = "Pliny the Younger"
 # --- URL LISTS ---
 
 # GROUP 1: Standard Websites (TapHunter, BeerMenus, Direct Tap Lists)
-# Searches the full page text for TARGET_PRODUCT
 STANDARD_URLS = [
     # Original Spots
     "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688",
@@ -102,6 +101,14 @@ def check_untappd(url, html_text):
                 
     return False
 
+def check_standard_page(html_text):
+    """Checks page text after stripping <script> and <style> blocks (avoids Wix viewer model noise)."""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    for tag in soup(["script", "style"]):
+        tag.decompose()
+    page_text = soup.get_text(" ", strip=True).lower()
+    return TARGET_PRODUCT.lower() in page_text
+
 def check_beer():
     print(f"[{datetime.datetime.now()}] Starting multi-site check across {len(ALL_URLS)} locations...")
     
@@ -118,7 +125,7 @@ def check_beer():
                 if check_untappd(url, response.text):
                     is_present = True
             else:
-                if TARGET_PRODUCT.lower() in response.text.lower():
+                if check_standard_page(response.text):
                     is_present = True
 
             if is_present:
