@@ -35,7 +35,6 @@
       transition: background 0.3s ease;
     }
 
-    /* TOP BAR */
     header {
       display: flex;
       justify-content: space-between;
@@ -75,7 +74,6 @@
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    /* DEFCON RADAR PANEL */
     .radar-panel {
       background: radial-gradient(circle at top, var(--accent-glow), var(--panel) 72%);
       border: 1px solid var(--accent);
@@ -163,7 +161,6 @@
       margin-top: 4px;
     }
 
-    /* DEFCON 5-1 SEGMENT METER */
     .defcon-meter {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -186,7 +183,6 @@
       border-color: var(--accent);
     }
 
-    /* REGION FILTER TABS */
     .filters {
       display: flex;
       gap: 8px;
@@ -209,7 +205,6 @@
       border-color: var(--text);
     }
 
-    /* VENUE CARDS */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -270,7 +265,7 @@
   <header>
     <div>
       <div class="brand">SoCal Hop Command</div>
-      <h1>🍺 Pliny Radar</h1>
+      <h1>&#127866; Pliny Radar</h1>
     </div>
     <div class="header-actions">
       <button id="sim-btn" onclick="toggleSim()">Test Alert</button>
@@ -287,7 +282,7 @@
       <div>
         <div class="defcon-badge" id="defcon-badge">DEFCON 5</div>
         <div class="defcon-title" id="defcon-title">ALL QUIET ON THE HOP FRONT</div>
-        <div class="defcon-sub" id="last-updated">Connecting to satellite...</div>
+        <div class="defcon-sub" id="last-updated">Initializing radar...</div>
       </div>
     </div>
     <div class="defcon-meter">
@@ -309,17 +304,138 @@
   <div id="locations-list"></div>
 
   <script>
-    // Venue directory for region tags + exact Google Maps destinations
     const VENUE_INFO = {
-      "Bottlecraft Long Beach": { region: "LA", addr: "Bottlecraft Long Beach, 4200 Atlantic Ave, Long Beach, CA" },
-      "Haven Craft Kitchen & Bar": { region: "OC", addr: "Haven Craft Kitchen + Bar, 190 S Glassell St, Orange, CA" },
-      "Tustin Brewing Company": { region: "OC", addr: "Tustin Brewing Company, 13011 Newport Ave, Tustin, CA" },
-      "Father's Office (Santa Monica)": { region: "LA", addr: "Father's Office, 1018 Montana Ave, Santa Monica, CA" },
-      "Verdugo Bar": { region: "LA", addr: "Verdugo Bar, 3408 Verdugo Rd, Los Angeles, CA" },
-      "The Hermosillo": { region: "LA", addr: "The Hermosillo, 5125 York Blvd, Los Angeles, CA" },
-      "Tony's Darts Away": { region: "LA", addr: "Tony's Darts Away, 1710 W Magnolia Blvd, Burbank, CA" },
-      "Surly Goat (WeHo)": { region: "LA", addr: "Surly Goat, 7929 Santa Monica Blvd, West Hollywood, CA" },
-      "Surly Goat (Encino)": { region: "LA", addr: "Surly Goat Encino, 17337 Ventura Blvd, Encino, CA" },
-      "Select Beer Store": { region: "LA", addr: "Select Beer Store, 1613 S Pacific Coast Hwy, Redondo Beach, CA" },
-      "Green Cheek (Costa Mesa Direct)": { region: "OC", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
-      "Green Cheek (Orange)": { region: "OC", addr: "Green Cheek Beer Co, 2294 N Batavia St, Orange
+      "Bottlecraft Long Beach": { region: "LA", url: "https://www.taphunter.com/location/bottlecraft-long-beach/6023723264114688", addr: "Bottlecraft Long Beach, 4200 Atlantic Ave, Long Beach, CA" },
+      "Haven Craft Kitchen & Bar": { region: "OC", url: "https://www.taphunter.com/location/haven-craft-kitchen-bar/11806904", addr: "Haven Craft Kitchen + Bar, 190 S Glassell St, Orange, CA" },
+      "Tustin Brewing Company": { region: "OC", url: "https://www.taphunter.com/location/tustin-brewing-company/49586801", addr: "Tustin Brewing Company, 13011 Newport Ave, Tustin, CA" },
+      "Father's Office (Santa Monica)": { region: "LA", url: "https://fathersoffice.com/menus/santa-monica/", addr: "Father's Office, 1018 Montana Ave, Santa Monica, CA" },
+      "Verdugo Bar": { region: "LA", url: "http://www.verdugobar.com/", addr: "Verdugo Bar, 3408 Verdugo Rd, Los Angeles, CA" },
+      "The Hermosillo": { region: "LA", url: "https://www.beermenus.com/places/10887-the-hermosillo", addr: "The Hermosillo, 5125 York Blvd, Los Angeles, CA" },
+      "Tony's Darts Away": { region: "LA", url: "https://www.tonysda.com/beer", addr: "Tony's Darts Away, 1710 W Magnolia Blvd, Burbank, CA" },
+      "Surly Goat (WeHo)": { region: "LA", url: "https://www.surlygoat.com/west-hollywood.html", addr: "Surly Goat, 7929 Santa Monica Blvd, West Hollywood, CA" },
+      "Surly Goat (Encino)": { region: "LA", url: "https://www.surlygoat.com/encino.html", addr: "Surly Goat Encino, 17337 Ventura Blvd, Encino, CA" },
+      "Select Beer Store": { region: "LA", url: "http://www.selectbeerstore.com/drafts", addr: "Select Beer Store, 1613 S Pacific Coast Hwy, Redondo Beach, CA" },
+      "Green Cheek (Costa Mesa Direct)": { region: "OC", url: "https://greencheekbeer.com/costa-mesa", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
+      "Green Cheek (Orange)": { region: "OC", url: "https://untappd.com/v/green-cheek-beer-co-orange/6369852", addr: "Green Cheek Beer Co, 2294 N Batavia St, Orange, CA" },
+      "Green Cheek (Costa Mesa)": { region: "OC", url: "https://untappd.com/v/green-cheek-beer-co-costa-mesa/9741719", addr: "Green Cheek Beer Co, 2957 Randolph Ave, Costa Mesa, CA" },
+      "Green Cheek (Sunset Beach)": { region: "OC", url: "https://untappd.com/v/green-cheek-beer-co-sunset-beach/11454613", addr: "Green Cheek Beer Co, 16687 Pacific Coast Hwy, Sunset Beach, CA" },
+      "Green Cheek (Oceanside)": { region: "SD", url: "https://untappd.com/v/green-cheek-beer-co-oceanside/12521050", addr: "Green Cheek Beer Co, 601 S Coast Hwy, Oceanside, CA" },
+      "Hollingshead's Delicatessen": { region: "OC", url: "https://untappd.com/v/hollingsheads-delicatessen/2091", addr: "Hollingshead's Delicatessen, 368 S Main St, Orange, CA" },
+      "O'Brien's Pub": { region: "SD", url: "https://untappd.com/v/obriens-pub/1352", addr: "O'Brien's Pub, 4646 Convoy St, San Diego, CA" },
+      "The Cellar Bottle Shop": { region: "OC", url: "https://untappd.com/v/the-cellar-bottle-shop-and-tasting-room/2140961", addr: "The Cellar Bottle Shop, 14332 Holt Ave, Tustin, CA" },
+      "Native Son (Santa Ana)": { region: "OC", url: "https://untappd.com/v/native-son-santa-ana/1884559", addr: "Native Son Alehouse, 305 E 4th St, Santa Ana, CA" },
+      "Beachwood Brewing": { region: "OC", url: "https://untappd.com/v/beachwood-brewing-and-distilling/4166665", addr: "Beachwood Brewing, Huntington Beach, CA" },
+      "Selma's Chicago Pizzeria": { region: "OC", url: "https://untappd.com/v/selmas-chicago-pizzeria-and-tap-room-rancho-santa-margarita/8788", addr: "Selma's Chicago Pizzeria, 30461 Avenida De Las Flores, Rancho Santa Margarita, CA" }
+    };
+
+    const DEFAULT_DATA = {
+      last_checked_utc: null,
+      locations: Object.entries(VENUE_INFO).map(function(entry) {
+        return { name: entry[0], url: entry[1].url, found: false, status: "clear" };
+      })
+    };
+
+    var currentFilter = "ALL";
+    var simMode = false;
+    var cachedData = DEFAULT_DATA;
+
+    function toggleSim() {
+      simMode = !simMode;
+      var btn = document.getElementById("sim-btn");
+      btn.classList.toggle("sim-active", simMode);
+      btn.textContent = simMode ? "Exit Sim" : "Test Alert";
+      render(cachedData);
+    }
+
+    function setFilter(region, el) {
+      currentFilter = region;
+      document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
+      el.classList.add("active");
+      render(cachedData);
+    }
+
+    function updateDefcon(foundCount) {
+      var level = 5;
+      var title = "ALL QUIET ON THE HOP FRONT";
+      if (foundCount >= 4) {
+        level = 1;
+        title = "FULL INVASION: " + foundCount + " SPOTS POURING!";
+      } else if (foundCount >= 2) {
+        level = 2;
+        title = "MULTIPLE KEGS TAPPED (" + foundCount + " SPOTS)";
+      } else if (foundCount === 1) {
+        level = 3;
+        title = "FIRST KEG SPOTTED - DEPLOY NOW";
+      }
+
+      document.body.className = "defcon-" + level;
+      document.getElementById("defcon-badge").textContent = "DEFCON " + level;
+      document.getElementById("defcon-title").textContent = title;
+      [5, 4, 3, 2, 1].forEach(function(n) {
+        document.getElementById("seg-" + n).classList.toggle("active", n === level);
+      });
+    }
+
+    function render(data) {
+      var locations = data.locations.map(function(loc) {
+        var meta = VENUE_INFO[loc.name] || { region: "LA", addr: loc.name };
+        var isSimulatedHit = simMode && (loc.name === "Bottlecraft Long Beach" || loc.name === "Green Cheek (Costa Mesa)");
+        return {
+          name: loc.name,
+          url: loc.url,
+          status: loc.status,
+          found: Boolean(loc.found) || isSimulatedHit,
+          region: meta.region,
+          mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(meta.addr)
+        };
+      });
+
+      var foundCount = locations.filter(function(l) { return l.found; }).length;
+      updateDefcon(foundCount);
+
+      var filtered = locations
+        .filter(function(l) { return currentFilter === "ALL" || l.region === currentFilter; })
+        .sort(function(a, b) { return Number(b.found) - Number(a.found); });
+
+      document.getElementById("locations-list").innerHTML = filtered.map(function(loc) {
+        var statusLabel = loc.found ? "ON TAP NOW" : (loc.status === "error" ? "RETRYING" : "STANDBY");
+        return (
+          '<div class="card ' + (loc.found ? 'found' : '') + '">' +
+            '<div>' +
+              '<div class="spot-meta">' + loc.region + ' &bull; ' + statusLabel + '</div>' +
+              '<div class="spot-name">' + loc.name + '</div>' +
+            '</div>' +
+            '<div class="card-actions">' +
+              '<a class="btn-link" href="' + loc.url + '" target="_blank" rel="noopener">Tap List</a>' +
+              '<a class="btn-link btn-maps" href="' + loc.mapsUrl + '" target="_blank" rel="noopener">Maps &#8599;</a>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function loadStatus() {
+      var updatedEl = document.getElementById("last-updated");
+      render(cachedData);
+      fetch("status.json?t=" + Date.now())
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function(data) {
+          cachedData = data;
+          var localTime = new Date(data.last_checked_utc).toLocaleTimeString([], {
+            month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+          });
+          updatedEl.textContent = "Last sweep: " + localTime + " • 21 targets";
+          render(cachedData);
+        })
+        .catch(function() {
+          updatedEl.textContent = "Standby mode • 21 targets loaded";
+        });
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>
