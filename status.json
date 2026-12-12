@@ -1,6 +1,6 @@
 {
   "target": "Pliny the Younger",
-  "last_checked_utc": "2026-12-11T17:10:47.931809+00:00",
+  "last_checked_utc": "2026-12-12T08:47:33.803937+00:00",
   "found_count": 0,
   "locations": [
     {
@@ -25,7 +25,7 @@
       "name": "Father's Office (Santa Monica)",
       "url": "https://fathersoffice.com/menus/santa-monica/",
       "found": false,
-      "status": "clear"
+      "status": "error"
     },
     {
       "name": "Verdugo Bar",
